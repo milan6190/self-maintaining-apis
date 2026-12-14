@@ -77,3 +77,7 @@ The example is a small stdio server for shipping tools. Its v2 renames `track_pa
 
 - Renames are detected from identical argument schemas or descriptions plus name similarity, and always need review.
 - Changes to a tool's behavior that its schema and description don't show can't be detected from the tool list. Add a recorded response under `endpoints:` if you can call the tool through an HTTP API.
+
+## The other direction
+
+This page is about apimend *watching* MCP servers. apimend can also *be* one: `apimend mcp` serves its commands as tools for Claude and other MCP clients. See [claude.md](claude.md).

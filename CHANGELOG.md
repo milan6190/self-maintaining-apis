@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (2026-12-14)
+
+**Use apimend from Claude**
+- `apimend mcp` serves apimend as a local MCP server over stdio. Tools: `list_apis`, `scan`, `check`, `diff`, `last_report`, `snapshot`, `heal`, `get_plan`, `verify`, `accept` and `rollup`, each returning a short summary plus the full JSON as structured content
+- Tool annotations mark the read-only tools; `snapshot` and `accept` are marked destructive, and `accept` requires the API names
+- A `triage_drift` prompt walks through breaking changes, deadlines and owners
+- Stdout carries only the protocol: command output is captured into tool results, and any other write to stdout is sent to stderr
+- [docs/claude.md](docs/claude.md): setup for Claude Code, Claude Desktop and other clients
+
 ## 0.4.0 (2026-11-19)
 
 **See removals coming**

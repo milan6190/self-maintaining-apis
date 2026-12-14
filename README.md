@@ -25,9 +25,10 @@ flowchart LR
 - **Repair:** renamed response fields are mapped back at runtime. Renamed GraphQL fields are fixed with aliases, so your code reads the same keys.
 - **Verify:** proves a repair works by replaying recorded responses and re-validating every query.
 - **Built for rollout:** owners per API, expiring waivers with reasons, SARIF for code-scanning dashboards, and an org-wide rollup.
-- **Runs anywhere:** a CLI, a Python library, and a GitHub Action. It's pure Python with one dependency (PyYAML), and runs entirely in your CI.
+- **Ask Claude:** `apimend mcp` serves every command as MCP tools, so Claude Code or Claude Desktop can check your APIs, explain what broke and draft the fix.
+- **Runs anywhere:** a CLI, a Python library, a GitHub Action and an MCP server. It's pure Python with one dependency (PyYAML), and runs entirely in your CI.
 
-> Status: alpha (0.4). The core loop is tested against real APIs (see [Tested on real APIs](#tested-on-real-apis)); config and plan formats may still change.
+> Status: alpha (0.5). The core loop is tested against real APIs (see [Tested on real APIs](#tested-on-real-apis)); config and plan formats may still change.
 
 ## Quick start
 
@@ -155,6 +156,17 @@ apimend lists the server's tools (it never calls one) and grades changes from th
 
 A changed description changes what the model does, and is how a compromised server adds instructions after it was approved. `apimend scan` finds servers in `.mcp.json` and editor configs. [MCP details →](docs/mcp.md)
 
+## Use it from Claude (MCP server)
+
+`apimend mcp` runs apimend itself as a local MCP server, so Claude can drive it:
+
+```bash
+claude mcp add apimend -- apimend mcp                                  # Claude Code, from your project
+claude mcp add apimend -- apimend -c /path/to/apimend.yaml mcp          # a config elsewhere
+```
+
+Then ask "did any of our APIs change?" or run the `triage_drift` prompt. Claude calls `check`, reads which of your files use each changed field, and proposes the fix. The tools are `list_apis`, `scan`, `check`, `diff`, `last_report`, `snapshot`, `heal`, `get_plan`, `verify`, `accept` and `rollup`. Each carries MCP annotations, so clients know which only read and which write (`snapshot`, `heal`, `accept`). Setup for Claude Desktop and other clients: [docs/claude.md](docs/claude.md).
+
 ## Configuration
 
 ```yaml
@@ -209,6 +221,7 @@ Specs say what the provider *documents*; live responses show what it *actually r
 | `apimend accept [api...]` | Adopt the current API as the new baseline once your code is updated |
 | `apimend diff OLD NEW` | Compare two specs, schemas or MCP tool lists directly (`--operations GLOB` for GraphQL) |
 | `apimend rollup REPORTS...` | Combine `report.json` files from many repos into one view by owner and API (`--format json`, `--fail-on breaking`) |
+| `apimend mcp` | Serve these commands as MCP tools over stdio, for Claude Code, Claude Desktop and other MCP clients |
 | `apimend init` | Write a commented starter config by hand |
 | `apimend infer FILE...` | Print the JSON Schema inferred from sample responses |
 | `apimend propose API ENDPOINT --source FILE` | Ask Claude for a code fix (needs `ANTHROPIC_API_KEY`) |
@@ -288,6 +301,7 @@ The full rules are in [docs/how-it-works.md](docs/how-it-works.md).
 - Request-side healing (rewriting outgoing payloads)
 - Provider changelog monitoring (deprecation headers and spec deprecations are covered since 0.4)
 - A runtime proxy that heals traffic without code changes
+- A hosted (remote) MCP connector over the org-wide rollup, for claude.ai
 
 The thinking behind the project is in [docs/brainstorm.md](docs/brainstorm.md).
 

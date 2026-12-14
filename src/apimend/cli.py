@@ -588,7 +588,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--model")
     s.add_argument("-o", "--output")
     s.set_defaults(func=cmd_propose)
+
+    s = sub.add_parser("mcp", help="run apimend as an MCP server over stdio (for Claude Code, Claude Desktop)")
+    s.set_defaults(func=cmd_mcp)
     return p
+
+
+def cmd_mcp(args) -> int:
+    from .server import serve
+
+    return serve(args.config)
 
 
 def main(argv: list[str] | None = None) -> int:
